@@ -43,7 +43,7 @@ import {
   blockTypeToBlockName,
   useToolbarState,
 } from './ToolbarContext';
-import DropDown, {DropDownItem, DropDownItemWithIcon} from '../../ui/DropDown';
+import DropDown, {DropDownItem, DropDownItemWithIcon} from '../../ui/Dropdown';
 import useModal from '../../hooks/useModal';
 import {getSelectedNode} from '../../utils/getSelectedNode';
 

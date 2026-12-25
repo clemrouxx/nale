@@ -1,5 +1,5 @@
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
-import DropDown, { DropDownItem } from '../../ui/DropDown';
+import DropDown, { DropDownItem } from '../../ui/Dropdown';
 import { insertReferenceNode } from '../../nodes/ReferenceNode';
 import { useDocumentStructureContext } from './DocumentStructureContext';
 import { useEffect, useRef, useState } from 'react';

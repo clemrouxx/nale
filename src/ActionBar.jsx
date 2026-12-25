@@ -3,7 +3,7 @@ import {useLexicalComposerContext} from '@lexical/react/LexicalComposerContext';
 import {convertToLatex, getLatex} from './plugins/LatexExportPlugin/latexUtils';
 import { useEditorOptions, zoomFactors, zoomLevelToText } from './plugins/EditorOptionsContext';
 import { useDocumentOptions } from './plugins/Options/DocumentOptionsContext';
-import DropDown, { DropDownItem } from './ui/DropDown';
+import DropDown, { DropDownItem } from './ui/Dropdown';
 import { saveToTextFile, useSaveLoadContext } from './plugins/SaveLoadPlugin';
 import useModal from './hooks/useModal';
 import { showToast } from './ui/Toast';
