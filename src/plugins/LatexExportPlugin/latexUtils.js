@@ -174,6 +174,8 @@ export function extractColorName(colorValue){ // Extracts "purple" from "var(--x
     return match ? match[1] : null; 
 }
 
+const CELL_LINEBREAK = "\\\\{}\n"; // {} : the next line may start with [ or *
+
 export function convertToLatex(node,documentOptions,bubbledInfo={packages:new Set(),title:null,authors:[]},ancestorTypes=[]){
     var string = "";
     var childrenLatexList = [];
@@ -259,7 +261,15 @@ export function convertToLatex(node,documentOptions,bubbledInfo={packages:new Se
         case "listitem":
             string = "\t\\item " + string + "\n";
             break;
+        case "linebreak":
+            if (ancestorTypes.includes("tablecell")) string = CELL_LINEBREAK;
+            // \mbox{} keeps blank lines, and avoids errors at the start of a paragraph
+            else if (["paragraph","listitem","abstract"].includes(ancestorTypes.at(-1))) string = "\\mbox{}\\newline\n\\mbox{}";
+            break;
         case "tablecell":
+            string = childrenLatexList.join(CELL_LINEBREAK); // Each paragraph starts a new line
+            // A "\\" would end the table row, so multiline cells need their own nested tabular
+            if (string.includes(CELL_LINEBREAK)) string = `\\begin{tabular}[t]{@{}l@{}}${string}\\end{tabular}`;
             break;
         case "tablerow":
             string = childrenLatexList.join(" & ") + "\\\\ \n";

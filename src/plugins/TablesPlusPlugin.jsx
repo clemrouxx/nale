@@ -1,5 +1,5 @@
 import {useLexicalComposerContext} from '@lexical/react/LexicalComposerContext';
-import {mergeRegister} from '@lexical/utils';
+import {$findMatchingParent, mergeRegister} from '@lexical/utils';
 import {
   $getSelection,
   $insertNodes,
@@ -9,6 +9,8 @@ import {
   createCommand,
   DELETE_CHARACTER_COMMAND,
   DELETE_LINE_COMMAND,
+  KEY_ENTER_COMMAND,
+  KEY_TAB_COMMAND
 } from 'lexical';
 import {useEffect} from 'react';
 
@@ -73,7 +75,43 @@ export default function TablesPlusPlugin() {
         COMMAND_PRIORITY_HIGH
       ),
 
-      // Also handle DELETE_LINE_COMMAND
+      // Enter in a table cell moves to the cell below (Shift+Enter still breaks the line)
+      editor.registerCommand(KEY_ENTER_COMMAND,
+        (event) => {
+          const selection = $getSelection();
+          if (event?.shiftKey || !$isRangeSelection(selection)) return false;
+
+          const cell = $findMatchingParent(selection.anchor.getNode(), $isTableCellNode);
+          if (!cell) return false;
+
+          event?.preventDefault();
+          const nextRow = cell.getParent().getNextSibling(); // null on the last row
+          nextRow?.getChildAtIndex(cell.getIndexWithinParent())?.selectEnd();
+          return true;
+        },
+        COMMAND_PRIORITY_HIGH
+      ),
+
+      // Tab moves to the next cell, Shift+Tab to the previous one (wrapping between rows)
+      editor.registerCommand(KEY_TAB_COMMAND,
+        (event) => {
+          const selection = $getSelection();
+          if (!$isRangeSelection(selection)) return false;
+
+          const cell = $findMatchingParent(selection.anchor.getNode(), $isTableCellNode);
+          if (!cell) return false;
+
+          event.preventDefault(); // Keep the focus in the editor, even in the first or last cell
+          const row = cell.getParent();
+          const target = event.shiftKey
+            ? cell.getPreviousSibling() ?? row.getPreviousSibling()?.getLastChild()
+            : cell.getNextSibling() ?? row.getNextSibling()?.getFirstChild();
+          target?.selectEnd();
+          return true;
+        },
+        COMMAND_PRIORITY_HIGH
+      ),
+
       editor.registerCommand(DELETE_LINE_COMMAND,
         () => {
           // Same logic as above
