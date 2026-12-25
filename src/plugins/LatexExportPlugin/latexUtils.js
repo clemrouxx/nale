@@ -250,8 +250,8 @@ export function convertToLatex(node,documentOptions,bubbledInfo={packages:new Se
             }
             break;
         case "heading":
-            let index = node.getTag()[1]-1;
-            string = putInCommand(string,HEADING_COMMANDS[index])+"\n";
+            const level = Math.min(Number(node.getTag()[1]),5); // LaTeX has no 6th level
+            string = putInCommand(string,HEADING_COMMANDS[level]+"*")+"\n";
             break;
         case "list":
             string = putInEnvironment(string,node.getTag()==="ul"?"itemize":"enumerate");

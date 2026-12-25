@@ -409,6 +409,7 @@ div.selectablecomponent.selected{
 
 .editor-table-cell {
   padding: 0 0.5em;
+  line-height: 1.1;
 }
 
 th{

@@ -35,7 +35,7 @@ export class TableFloatNode extends ElementNode {
     // Serialization
 
     static importJSON(serializedNode) {
-        return new TableFloatNode(serializedNode.label_number);
+        return new TableFloatNode(0,serializedNode.label_number);
     }
 
     exportJSON() {

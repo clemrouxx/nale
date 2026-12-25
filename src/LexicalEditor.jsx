@@ -8,8 +8,7 @@ import {RichTextPlugin} from '@lexical/react/LexicalRichTextPlugin';
 import {ContentEditable} from '@lexical/react/LexicalContentEditable';
 import {HistoryPlugin} from '@lexical/react/LexicalHistoryPlugin';
 import {LexicalErrorBoundary} from '@lexical/react/LexicalErrorBoundary';
-import { MarkdownShortcutPlugin } from '@lexical/react/LexicalMarkdownShortcutPlugin';
-import {TRANSFORMERS} from '@lexical/markdown';
+import MarkdownPlugin from './plugins/MarkdownPlugin';
 
 import ToolbarPlugin from './plugins/ToolbarPlugin';
 import { ToolbarContext } from './plugins/ToolbarPlugin/ToolbarContext';
@@ -173,7 +172,7 @@ function Editor() {
           </div>
           <HistoryPlugin />
           <AutoFocusPlugin />
-          <MarkdownShortcutPlugin transformers={TRANSFORMERS}/>
+          <MarkdownPlugin/>
           <AutoNumberer/>
           <ImagesPlugin/>
           <MathPlugin/>

@@ -171,6 +171,9 @@ export const formatHeading = (
   if (blockType !== headingSize) {
     editor.update(() => {
       const selection = $getSelection();
+      const allowed = ['paragraph','numbered-heading','heading','quote','list'];
+      const topLevel = node => [node, ...node.getParents()].at(-2); // Child of the root
+      if (!selection?.getNodes().every(node => allowed.includes(topLevel(node)?.getType()))) return;
       $setBlocksType(selection, () => {
         const labelNumber = nextLabelNumber;
         setNextLabelNumber(nextLabelNumber+1);
