@@ -49,6 +49,7 @@ const INITIAL_TOOLBAR_STATE = {
   canRedo: false,
   canUndo: false,
   codeLanguage: '',
+  columnAlignment: 'left',
   elementFormat: 'left',
   fontColor: '#000',
   fontFamily: 'Arial',

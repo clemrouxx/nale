@@ -79,6 +79,7 @@ import { $betterPatchStyle } from '../../utils/lexicalUtils.js';
 import { insertTableOfContentsNode } from '../../nodes/TableOfContentsNode.jsx';
 import { $createSkipNode } from '../../nodes/SkipNode.jsx';
 import { INSERT_TABLE_FLOAT_COMMAND } from '../TablesPlusPlugin.jsx';
+import { $getSelectedColumns } from '../../nodes/TablePlusNode.jsx';
 import { $createFootnoteNode } from '../../nodes/FootnoteNode.jsx';
 
 const DEFAULT_COLORS = ["blue","red","green","violet","purple","magenta","orange","cyan","teal","olive","brown","white","pink","lime","yellow","lightgray","gray","darkgray","black",]
@@ -271,7 +272,7 @@ function ColorTextButton({editor}) {
   );
 }
 
-function TableToolbar({editor}) {
+function TableToolbar({editor, columnAlignment}) {
   const insertRowAbove = () => {
     editor.update(() => {
       $insertTableRowAtSelection(false);
@@ -292,23 +293,43 @@ function TableToolbar({editor}) {
 
   const insertColumnLeft = () => {
     editor.update(() => {
-      $insertTableColumnAtSelection(false);
+      const cell = $insertTableColumnAtSelection(false);
+      cell?.getParent().getParent().insertColumnAlignment?.(cell.getIndexWithinParent());
     });
   };
 
   const insertColumnRight = () => {
     editor.update(() => {
-      $insertTableColumnAtSelection(true);
+      const cell = $insertTableColumnAtSelection(true);
+      cell?.getParent().getParent().insertColumnAlignment?.(cell.getIndexWithinParent());
     });
   };
 
   const deleteColumn = () => {
     editor.update(() => {
+      const selected = $getSelectedColumns();
+      selected?.table.deleteColumnAlignments(selected.first, selected.last);
       $deleteTableColumnAtSelection();
     });
   };
 
+  const alignColumns = (alignment) => {
+    editor.update(() => {
+      const selected = $getSelectedColumns();
+      if (!selected) return;
+      for (let column = selected.first; column <= selected.last; column++) {
+        selected.table.setColumnAlignment(column, alignment);
+      }
+    });
+  };
+
   return (
+    <>
+    <div className='toolbar-itemgroup'>
+      {["left","center","right"].map((alignment) => (
+        <button key={alignment} onClick={() => alignColumns(alignment)} className={'toolbar-item ' + (columnAlignment === alignment ? 'active' : '')} title={`Align column ${alignment}`} aria-label={`Align column ${alignment}`} aria-pressed={columnAlignment === alignment}><i className={`icon format table-align-${alignment}`}></i></button>
+      ))}
+    </div>
     <div className='toolbar-itemgroup'>
       <button onClick={insertRowAbove} className='toolbar-item' title='Insert row above'><i className="icon format table-insert-above"></i></button>
       <button onClick={insertRowBelow} className='toolbar-item' title='Insert row below'><i className="icon format table-insert-below"></i></button>
@@ -317,6 +338,7 @@ function TableToolbar({editor}) {
       <button onClick={insertColumnRight} className='toolbar-item' title='Insert column right'><i className="icon format table-insert-right"></i></button>
       <button onClick={deleteColumn} className='toolbar-item' title='Delete column'><i className="icon format table-delete-column"></i></button>
     </div>
+    </>
   );
 }
 
@@ -408,6 +430,16 @@ export default function ToolbarPlugin({
       );
     }
     if ($isRangeSelection(selection) || $isTableSelection(selection)) {
+      // Alignment shared by all the selected table columns ('' if they differ)
+      const selected = $getSelectedColumns();
+      if (selected) {
+        const alignments = new Set();
+        for (let column = selected.first; column <= selected.last; column++) {
+          alignments.add(selected.table.getColumnAlignment(column));
+        }
+        updateToolbarState('columnAlignment', alignments.size === 1 ? [...alignments][0] : '');
+      }
+
       // Update text format
       updateToolbarState('isBold', selection.hasFormat('bold'));
       updateToolbarState('isItalic', selection.hasFormat('italic'));
@@ -714,7 +746,7 @@ export default function ToolbarPlugin({
           </DropDown>
         </div>
 
-        {toolbarState.rootType==="table" && <TableToolbar editor={activeEditor} />}
+        {toolbarState.rootType==="table" && <TableToolbar editor={activeEditor} columnAlignment={toolbarState.columnAlignment} />}
       </>
     )}
 

@@ -316,6 +316,9 @@ i.table-insert-above { background-image: url(/images/icons/table-insert-above.sv
 i.table-insert-below { background-image: url(/images/icons/table-insert-below.svg) }
 i.table-delete-row { background-image: url(/images/icons/table-delete-row.svg) }
 i.table-delete-column { background-image: url(/images/icons/table-delete-column.svg) }
+i.table-align-left { background-image: url(/images/icons/text-left.svg) }
+i.table-align-center { background-image: url(/images/icons/text-center.svg) }
+i.table-align-right { background-image: url(/images/icons/text-right.svg) }
 
 
 .dropdown {

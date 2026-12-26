@@ -4,6 +4,7 @@ import {
   $getSelection,
   $insertNodes,
   $isRangeSelection,
+  $nodesOfType,
   COMMAND_PRIORITY_EDITOR,
   COMMAND_PRIORITY_HIGH,
   createCommand,
@@ -15,6 +16,7 @@ import {
 import {useEffect} from 'react';
 
 import { $createTableFloatNode } from '../nodes/TableFloatNode';
+import { TablePlusNode } from '../nodes/TablePlusNode';
 import { useDocumentStructureContext } from './NumberingPlugin/DocumentStructureContext';
 import { useDocumentOptions } from './Options/DocumentOptionsContext';
 import { $isTableCellNode, $isTableNode } from '@lexical/table';
@@ -25,6 +27,21 @@ export default function TablesPlusPlugin() {
   const [editor] = useLexicalComposerContext();
   const {nextLabelNumber,setNextLabelNumber} = useDocumentStructureContext();
   const {documentOptions} = useDocumentOptions();
+
+  // Column alignments are stored on the table, so they have to be passed on to the cells' DOM
+  useEffect(() => {
+    return editor.registerUpdateListener(({editorState}) => {
+      editorState.read(() => {
+        $nodesOfType(TablePlusNode).forEach((table) => {
+          table.getChildren().forEach((row) => {
+            row.getChildren().forEach((cell, column) => {
+              editor.getElementByKey(cell.getKey())?.setAttribute("data-align", table.getColumnAlignment(column));
+            });
+          });
+        });
+      });
+    });
+  }, [editor]);
 
   useEffect(() => {
     return mergeRegister(

@@ -269,7 +269,10 @@ export function convertToLatex(node,documentOptions,bubbledInfo={packages:new Se
         case "tablecell":
             string = childrenLatexList.join(CELL_LINEBREAK); // Each paragraph starts a new line
             // A "\\" would end the table row, so multiline cells need their own nested tabular
-            if (string.includes(CELL_LINEBREAK)) string = `\\begin{tabular}[t]{@{}l@{}}${string}\\end{tabular}`;
+            if (string.includes(CELL_LINEBREAK)) {
+                const column = node.getParent().getParent().getLatexColumnType?.(node.getIndexWithinParent()) ?? "l";
+                string = `\\begin{tabular}[t]{@{}${column}@{}}${string}\\end{tabular}`;
+            }
             break;
         case "tablerow":
             string = childrenLatexList.join(" & ") + "\\\\ \n";

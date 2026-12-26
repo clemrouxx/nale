@@ -416,6 +416,17 @@ th{
     font-weight: normal;
 }
 
+.editor-table-cell[data-align="left"]{ text-align: left; }
+.editor-table-cell[data-align="center"]{ text-align: center; }
+.editor-table-cell[data-align="right"]{ text-align: right; }
+
+/* Cell paragraphs follow their column instead of being justified and indented */
+.editor-table .editor-table-cell .editor-paragraph{
+    text-align: inherit;
+    text-align-last: inherit;
+    text-indent: 0;
+}
+
 .editor-table tr:first-of-type{
     border-top: calc(0.5px*var(--editor-scale)) solid var(--editor-text-color);
     border-bottom: calc(0.5px*var(--editor-scale)) solid var(--editor-text-color);

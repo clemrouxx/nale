@@ -1,8 +1,14 @@
 import { 
     TableNode,
   $createTableCellNode, 
-  $createTableRowNode
+  $createTableRowNode,
+  $isTableCellNode,
+  $isTableSelection
 } from '@lexical/table';
+import { $findMatchingParent } from '@lexical/utils';
+import { $getSelection, $isRangeSelection } from 'lexical';
+
+const LATEX_COLUMN_TYPES = { left: 'l', center: 'c', right: 'r' };
 
 export class TablePlusNode extends TableNode {
   __columnAlignments;
@@ -32,6 +38,29 @@ export class TablePlusNode extends TableNode {
     self.__columnAlignments[columnIndex] = alignment;
   }
 
+  getLatexColumnType(columnIndex) {
+    return LATEX_COLUMN_TYPES[this.getColumnAlignment(columnIndex)];
+  }
+
+  // Keep the alignments attached to their columns when columns are added or removed
+  insertColumnAlignment(columnIndex) {
+    this.__shiftColumnAlignments((i) => (i >= columnIndex ? i + 1 : i));
+  }
+
+  deleteColumnAlignments(firstIndex, lastIndex) {
+    const count = lastIndex - firstIndex + 1;
+    this.__shiftColumnAlignments((i) => (i < firstIndex ? i : (i > lastIndex ? i - count : null)));
+  }
+
+  __shiftColumnAlignments(newIndex) {
+    const self = this.getWritable();
+    self.__columnAlignments = Object.fromEntries(
+      Object.entries(self.__columnAlignments)
+        .map(([i, alignment]) => [newIndex(Number(i)), alignment])
+        .filter(([i]) => i !== null)
+    );
+  }
+
   getColumnCount() {
     const self = this.getLatest();
     const firstRow = self.getFirstChild(); // Get first TableRowNode
@@ -59,7 +88,7 @@ export class TablePlusNode extends TableNode {
   }
 
   toLatex(childrenStringList){
-    return `  \\begin{tabular}{${'l'.repeat(this.getColumnCount())}}
+    return `  \\begin{tabular}{${Array.from({length: this.getColumnCount()}, (_, i) => this.getLatexColumnType(i)).join('')}}
     \\hline
     ${childrenStringList[0]}
     \\hline
@@ -72,6 +101,21 @@ export class TablePlusNode extends TableNode {
 
 export function $createTablePlusNode(){
     return new TablePlusNode();
+}
+
+// The table and the range of columns covered by the current selection, or null outside of a table
+export function $getSelectedColumns() {
+  const selection = $getSelection();
+  if (!$isRangeSelection(selection) && !$isTableSelection(selection)) return null;
+
+  const cells = [selection.anchor, selection.focus].map((point) => $findMatchingParent(point.getNode(), $isTableCellNode));
+  if (cells.some((cell) => !cell)) return null;
+
+  const table = cells[0].getParent().getParent();
+  if (!(table instanceof TablePlusNode)) return null;
+
+  const indices = cells.map((cell) => cell.getIndexWithinParent());
+  return { table, first: Math.min(...indices), last: Math.max(...indices) };
 }
 
 export function $createTablePlusNodeWithDimensions(rowCount,columnCount) {
