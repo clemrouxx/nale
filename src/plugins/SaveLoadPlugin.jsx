@@ -282,6 +282,10 @@ export function useSaveLoadContext() {
   return context;
 }
 
+function highestLabelNumber(node) {
+  return Math.max(node.label_number ?? -1, ...(node.children ?? []).map(highestLabelNumber));
+}
+
 function importFile(editor, setDocumentOptions, setBiblio, setNextLabelNumber, file) {
   const reader = new FileReader();
   
@@ -305,7 +309,8 @@ function importFile(editor, setDocumentOptions, setBiblio, setNextLabelNumber, f
 
     setDocumentOptions(completeDocumentOptions(parsedContent.documentOptions));// For backwards compatibility
     setBiblio(parsedContent.biblio);
-    setNextLabelNumber(parsedContent.documentStructure.nextLabelNumber);
+    // The saved counter can be lower than labels already in use, which would create duplicates
+    setNextLabelNumber(Math.max(parsedContent.documentStructure.nextLabelNumber, highestLabelNumber(parsedContent.editorState.root) + 1));
     editor.dispatchCommand(CLEAR_HISTORY_COMMAND); // Reset History
   };
   

@@ -131,7 +131,7 @@
     margin-right: 1em;
 }
 
-.editor-figure{
+.editor-figure, .editor-table-float{
     margin-block: calc(12pt * var(--editor-scale));
 }
 
@@ -408,8 +408,11 @@ div.selectablecomponent.selected{
 }
 
 .editor-table-cell {
-  padding: 0 0.5em;
-  line-height: 1.1;
+    padding: 0 0.6em;
+    vertical-align: top;
+    line-height: 1.2;
+    position: relative;
+    top: -0.2ex;
 }
 
 th{
