@@ -709,6 +709,7 @@ export default function ToolbarPlugin({
               <span className="text">Table</span>
             </DropDownItem>
             <DropDownItem onClick={() => activeEditor.dispatchCommand(INSERT_FOOTNOTE_COMMAND)}>
+              <i className="icon footnote-icon" />
               <span className="text">Footnote</span>
             </DropDownItem>
           </DropDown>

@@ -147,6 +147,10 @@ i.table {
   background-image: url(/images/icons/table.svg);
 }
 
+i.footnote-icon {
+  background-image: url(/images/icons/footnote.svg);
+}
+
 i.close {
   background-image: url(/images/icons/close.svg);
 }

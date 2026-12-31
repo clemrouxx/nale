@@ -4,7 +4,7 @@ import MathTree from "./MathTree";
 import MathKeyboard from "./MathKeyboard";
 import MathNodes, { MATH_COLOR_NODES } from "./MathNodes";
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
-import { $getNodeByKey, $getSelection, SELECTION_CHANGE_COMMAND, COMMAND_PRIORITY_LOW, $isNodeSelection, $isRangeSelection, $createNodeSelection, $setSelection } from "lexical";
+import { $getNodeByKey, $getSelection, SELECTION_CHANGE_COMMAND, COMMAND_PRIORITY_LOW, $isNodeSelection, $isRangeSelection, $createNodeSelection, $setSelection, HISTORY_MERGE_TAG } from "lexical";
 import { showToast } from "../../ui/Toast";
 
 const MathEditor = forwardRef(({nodeKey,initMathTree,inline,numbering,color},ref) => {
@@ -20,12 +20,12 @@ const MathEditor = forwardRef(({nodeKey,initMathTree,inline,numbering,color},ref
         handleClick // Makes these functions accessible from outside (in the lexical command callback)
     }));
 
-    const setLocalMathTree = (newtree) => {// The tree is getting changed from inside this component
+    const setLocalMathTree = (newtree,updateOptions) => {// The tree is getting changed from inside this component
         setMathTree(newtree);
         editor.update(()=>{
             const node = $getNodeByKey(nodeKey);
             node.setMathTree(newtree); // Modifying 'upwards'
-        });
+        },updateOptions);
     }
 
     const changeMathTree = (newtree) => { // 'Real' changes (ie not just cursor movement or selection) to the math tree. Relevant for the undo-redo functionnality. Would be nice if only those changes were taken into account for HistoryPlugin.
@@ -56,7 +56,8 @@ const MathEditor = forwardRef(({nodeKey,initMathTree,inline,numbering,color},ref
 
     const unfocus = () => {
         const newmathtree = MathTree.unselect(MathTree.removeCursor(mathTree));
-        setLocalMathTree(newmathtree);
+        // Removing the cursor is not a change that can be undone on its own
+        setLocalMathTree(newmathtree,{tag:HISTORY_MERGE_TAG});
     }
 
     const isCursorInModifier = () => {

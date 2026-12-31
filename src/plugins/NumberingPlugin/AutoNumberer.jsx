@@ -1,5 +1,5 @@
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
-import { $getRoot } from "lexical";
+import { $getRoot, HISTORY_MERGE_TAG } from "lexical";
 import { areIdentical } from "../../utils/generalUtils";
 import { useDocumentStructureContext } from "./DocumentStructureContext";
 import { CitationNode } from "../../nodes/CitationNode";
@@ -120,7 +120,8 @@ export function AutoNumberer(ref){
                 setTables(newtables);
                 setNumberedEquations(newequations);
                 setCitationsDict(newCitationsDict);
-            });
+            // Numbering is part of the change that caused it, not a step of its own in the undo history
+            }, {tag: HISTORY_MERGE_TAG});
         });
     }, [editor,biblio]); 
 }
