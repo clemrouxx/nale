@@ -41,6 +41,7 @@ export class MathNode extends StylableNode {
     writable.__version_counter++;
   }
   setNumbering(numbering){ this.getWritable().__numbering = structuredClone(numbering) }
+  makeInline() { const writable = this.getWritable(); writable.__inline = true; writable.__is_numbered = false; writable.__version_counter++; }
   setIsNumbered(is_numbered) { const writable = this.getWritable().__is_numbered = is_numbered }
 
   updateNumbering(numbering){

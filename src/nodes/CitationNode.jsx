@@ -1,4 +1,5 @@
 import { $getSelection, $isRangeSelection, DecoratorNode } from 'lexical';
+import { $insertInlineNodes } from './FootnoteNode';
 import { SelectableComponent } from '../plugins/SelectableComponent';
 import { $findSelectedOrBeforeCursor } from '../utils/lexicalUtils';
 
@@ -82,7 +83,7 @@ export function insertCitation(editor,citationKeys) {
       return true;
     }
     else if (selection){
-      selection.insertNodes([new CitationNode(citationKeys)]);
+      $insertInlineNodes([new CitationNode(citationKeys)]);
       return true;
     }
     return false;

@@ -26,7 +26,8 @@ export const HEADING_COMMANDS = {1:"\\section",2:"\\subsection",3:"\\subsubsecti
 const HEADING_NUMBERS = {1:"\\thesection",2:"\\thesubsection",3:"\\thesubsubsection"};
 
 const needEscaping = ["#","$","%","&","_","{","}"];
-const replaceBy = {"\\":"\\textbackslash","~":"\\~{}","^":"\\^{}","<":"$<$",">":"$>$","\u2013": "--",    // en dash
+const replaceBy = {"\u200B": "", // zero-width space, used for caret placement
+  "\\":"\\textbackslash","~":"\\~{}","^":"\\^{}","<":"$<$",">":"$>$","\u2013": "--",    // en dash
   "\u2014": "---",   // em dash
   "\u2018": "`",     // left single quote
   "\u2019": "'",     // right single quote
@@ -176,7 +177,13 @@ export function extractColorName(colorValue){ // Extracts "purple" from "var(--x
 
 const CELL_LINEBREAK = "\\\\{}\n"; // {} : the next line may start with [ or *
 
-export function convertToLatex(node,documentOptions,bubbledInfo={packages:new Set(),title:null,authors:[]},ancestorTypes=[]){
+function flushFloatFootnotes(bubbledInfo){
+    const footnotes = bubbledInfo.floatFootnotes.splice(0);
+    if (!footnotes.length) return "";
+    return footnotes.map(({number,text})=>`\\footnotetext[${number}]{${text}}\n`).join("") + `\\setcounter{footnote}{${footnotes.at(-1).number}}\n`;
+}
+
+export function convertToLatex(node,documentOptions,bubbledInfo={packages:new Set(),title:null,authors:[],floatFootnotes:[]},ancestorTypes=[]){
     var string = "";
     var childrenLatexList = [];
     
@@ -191,7 +198,10 @@ export function convertToLatex(node,documentOptions,bubbledInfo={packages:new Se
         for (const format in TEXT_FORMAT_COMMANDS){
             if (node.hasFormat(format)) string = putInCommand(string,TEXT_FORMAT_COMMANDS[format]);
         }
-        if (node.hasFormat("code")) string = `\\verb|${string}|`;
+        if (node.hasFormat("code")) {
+            // \verb is not allowed inside the argument of \footnote
+            string = ancestorTypes.includes("footnote") ? `\\texttt{${escapeText(node.getTextContent())}}` : `\\verb|${string}|`;
+        }
 
         // "Custom" formatting (e.g. text color)
         const style = node.getStyle();
@@ -213,6 +223,9 @@ export function convertToLatex(node,documentOptions,bubbledInfo={packages:new Se
         string = node.toLatex(childrenLatexList); // We pass as parameter the list of strings from the children
     }
     switch (node.getType()){
+        case "table-float":
+            string += flushFloatFootnotes(bubbledInfo);
+            break;
         case "root":
             let heading = `\\documentclass[${getDocumentCommandOptions(documentOptions)}]{article}\n`;
             bubbledInfo.packages.forEach(name => {heading += usePackage(name)}); // Add LaTeX packages, but only those needed
@@ -262,7 +275,8 @@ export function convertToLatex(node,documentOptions,bubbledInfo={packages:new Se
             string = "\t\\item " + string + "\n";
             break;
         case "linebreak":
-            if (ancestorTypes.includes("tablecell")) string = CELL_LINEBREAK;
+            if (ancestorTypes.includes("footnote")) string = "\\newline{}";
+            else if (ancestorTypes.includes("tablecell")) string = CELL_LINEBREAK;
             // \mbox{} keeps blank lines, and avoids errors at the start of a paragraph
             else if (["paragraph","listitem","abstract"].includes(ancestorTypes.at(-1))) string = "\\mbox{}\\newline\n\\mbox{}";
             break;
@@ -277,9 +291,20 @@ export function convertToLatex(node,documentOptions,bubbledInfo={packages:new Se
         case "tablerow":
             string = childrenLatexList.join(" & ") + "\\\\ \n";
             break;
+        case "footnote":
+            if (ancestorTypes.includes("title") || ancestorTypes.includes("author")) string = `\\thanks{${string}}`;
+            else if (ancestorTypes.includes("figure") || ancestorTypes.includes("table-float")){
+                // Footnotes get lost in floats : only put the mark here, and the text after the float
+                bubbledInfo.floatFootnotes.push({number:node.getNumber(),text:string});
+                string = `\\protect\\footnotemark[${node.getNumber()}]`;
+            }
+            else if (ancestorTypes.includes("numbered-heading") || ancestorTypes.includes("heading")) string = `\\protect\\footnote{${string}}`;
+            else string = `\\footnote{${string}}`;
+            break;
         case "figure":
         case "image":
             bubbledInfo.packages.add("graphicx");
+            if (node.getType()==="figure") string += flushFloatFootnotes(bubbledInfo);
             break;
         case "math":
             //console.log(string);

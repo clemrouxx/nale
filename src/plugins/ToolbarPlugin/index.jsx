@@ -80,7 +80,7 @@ import { insertTableOfContentsNode } from '../../nodes/TableOfContentsNode.jsx';
 import { $createSkipNode } from '../../nodes/SkipNode.jsx';
 import { INSERT_TABLE_FLOAT_COMMAND } from '../TablesPlusPlugin.jsx';
 import { $getSelectedColumns } from '../../nodes/TablePlusNode.jsx';
-import { $createFootnoteNode } from '../../nodes/FootnoteNode.jsx';
+import { INSERT_FOOTNOTE_COMMAND } from '../FootnotePlugin.jsx';
 
 const DEFAULT_COLORS = ["blue","red","green","violet","purple","magenta","orange","cyan","teal","olive","brown","white","pink","lime","yellow","lightgray","gray","darkgray","black",]
 
@@ -708,7 +708,7 @@ export default function ToolbarPlugin({
               <i className="icon table" />
               <span className="text">Table</span>
             </DropDownItem>
-            <DropDownItem onClick={() => activeEditor.update(() => $insertNodes([$createFootnoteNode()]))}>
+            <DropDownItem onClick={() => activeEditor.dispatchCommand(INSERT_FOOTNOTE_COMMAND)}>
               <span className="text">Footnote</span>
             </DropDownItem>
           </DropDown>

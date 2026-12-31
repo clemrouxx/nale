@@ -29,6 +29,7 @@ import PageAnchor from './ui/PageAnchor';
 import { TablePlugin } from '@lexical/react/LexicalTablePlugin';
 import CitationsPlugin from './plugins/CitationsPlugin';
 import TablesPlusPlugin from './plugins/TablesPlusPlugin';
+import FootnotePlugin from './plugins/FootnotePlugin';
 
 function Editor() {
   const [editor] = useLexicalComposerContext();
@@ -183,6 +184,7 @@ function Editor() {
           <TablePlugin />
           <TablesPlusPlugin />
           <CitationsPlugin/>
+          <FootnotePlugin/>
         </div>
         <VirtualKeyboardContainer/>
     </>

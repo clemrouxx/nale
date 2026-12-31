@@ -40,7 +40,12 @@ export class NumberedHeadingNode extends ElementNode{
   isNumbered() { return this.__is_numbered }
   getLabel() { return `sec:${this.__label_number}`}
   debugSetLabelNumber(labelNumber){ this.getWritable().__label_number=labelNumber } // Only for debugging in theory
-  toLatex(childrenStringList) { return `${HEADING_COMMANDS[this.__level]}${this.__is_numbered?'':'*'}{${childrenStringList.join('')}}\\label{${this.getLabel()}}\n`}
+  toLatex(childrenStringList) {
+    // With footnotes, give a version without them for the table of contents
+    const withoutFootnotes = childrenStringList.filter((_,i)=>this.getChildAtIndex(i).getType()!=="footnote");
+    const shortTitle = this.__is_numbered && withoutFootnotes.length<childrenStringList.length ? `[{${withoutFootnotes.join('')}}]` : '';
+    return `${HEADING_COMMANDS[this.__level]}${this.__is_numbered?'':'*'}${shortTitle}{${childrenStringList.join('')}}\\label{${this.getLabel()}}\n`;
+  }
 
   static clone(node) {
     return new NumberedHeadingNode(node.__level,node.__numbering,node.__headings_options,node.__is_numbered,node.__label_number,node.__key);

@@ -1,4 +1,5 @@
 import { $getSelection, TextNode, DecoratorNode } from 'lexical';
+import { $insertInlineNodes } from './FootnoteNode';
 import { SelectableComponent } from '../plugins/SelectableComponent';
 
 export class ReferenceNode extends DecoratorNode {
@@ -65,7 +66,7 @@ export function insertReferenceNode(editor,referenceLabel) {
     
     if (selection) {
       const nodeToInsert = new ReferenceNode(referenceLabel);
-      selection.insertNodes([nodeToInsert]);
+      $insertInlineNodes([nodeToInsert]);
     }
   });
 }

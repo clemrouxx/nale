@@ -3,7 +3,6 @@ import {
   $createParagraphNode,
   $getNodeByKey,
   $getSelection,
-  $insertNodes,
   $isNodeSelection,
   $isRootOrShadowRoot,
   $setSelection,
@@ -33,8 +32,9 @@ import {
 import { $createMathNode, MathNode } from '../../nodes/MathNode';
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { useEffect, useState } from 'react';
-import {$wrapNodeInElement, mergeRegister} from '@lexical/utils';
+import {$findMatchingParent, $wrapNodeInElement, mergeRegister} from '@lexical/utils';
 import MathTree from './MathTree';
+import { $insertInlineNodes, $isFootnoteNode } from '../../nodes/FootnoteNode';
 import { useDocumentStructureContext } from '../NumberingPlugin/DocumentStructureContext';
 import { extractColorName } from '../LatexExportPlugin/latexUtils';
 import { getTextNodeStyle } from '../../utils/lexicalUtils';
@@ -118,10 +118,12 @@ export default function MathPlugin() {
             return true;
           }
 
+          const selection = $getSelection();
+          // Footnotes only contain inline math
+          if ($isRangeSelection(selection) && $findMatchingParent(selection.anchor.getNode(), $isFootnoteNode)) inline = true;
           const mathNode = $createMathNode(inline,nextLabelNumber);
 
           // We want to keep the text style
-          const selection = $getSelection();
           if ($isRangeSelection(selection)){
             const node = selection.anchor.getNode();
             if ($isTextNode(node)){
@@ -131,7 +133,7 @@ export default function MathPlugin() {
 
           setNextLabelNumber(nextLabelNumber+1);
 
-          $insertNodes([mathNode]);
+          $insertInlineNodes([mathNode]);
           if (inline && $isRootOrShadowRoot(mathNode.getParentOrThrow())) {
             $wrapNodeInElement(mathNode, $createParagraphNode).selectEnd();
           }

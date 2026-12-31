@@ -439,12 +439,55 @@ th{
     border-bottom: calc(0.5px*var(--editor-scale)) solid var(--editor-text-color);
 }
 
-.footnote-reference{
+/* FOOTNOTES */
+
+.footnote-mark{ /* The mark, in the text */
+    user-select: none;
     vertical-align: super;
-    font-size: smaller;
+    font-size: 0.7em;
     cursor: pointer;
 }
 
-.footnote-reference .selected{
-    color: var(--selection-primary);
+.footnote-host{
+    position: relative;
+    break-inside: avoid; /* Two columns : keep the footnotes with their block */
+}
+
+.footnote-host .editor-table-cell{
+    position: static;
+}
+
+.footnote-body{ /* The text, under the block (position set by FootnotePlugin) */
+    position: absolute;
+    left: 0;
+    right: 0;
+    display: block;
+    box-sizing: border-box;
+    padding: 0.2em 0 0 1.6em;
+    font-size: calc(var(--fontsize-normal) * 0.8);
+    font-weight: normal;
+    font-style: normal;
+    line-height: 1.3;
+    text-align: left;
+    text-align-last: left;
+    text-indent: 0;
+    cursor: text;
+    min-height: 1.6em; /* So that an empty footnote can be clicked and typed in */
+}
+
+.footnote-body[data-first]{
+    padding-top: 0.5em;
+    background: linear-gradient(var(--editor-text-color), var(--editor-text-color)) left 0.2em / 25% 1px no-repeat;
+}
+
+.footnote-body[data-last]{
+    padding-bottom: 0.7em;
+}
+
+.footnote-body::before{
+    content: attr(data-number);
+    position: absolute;
+    left: 0.3em;
+    vertical-align: super;
+    font-size: 0.8em;
 }

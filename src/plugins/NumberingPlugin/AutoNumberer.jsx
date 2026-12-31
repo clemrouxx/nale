@@ -10,7 +10,9 @@ import { MathNode } from "../../nodes/MathNode";
 import MathNodes from "../MathPlugin/MathNodes";
 import { PageBreakNode } from "../../nodes/PageBreakNode";
 import { TableFloatNode } from "../../nodes/TableFloatNode";
-import { FootnoteNode } from "../../nodes/FootnoteNode";
+import { $getTextWithoutFootnotes, FootnoteNode } from "../../nodes/FootnoteNode";
+
+const TITLE_FOOTNOTE_SYMBOLS = ["*","†","‡","§","¶"];
 
 export function AutoNumberer(ref){
     const {setNumberedHeadings,biblio,setFigures,setTables,setNumberedEquations,setCitationsDict} = useDocumentStructureContext();
@@ -28,6 +30,7 @@ export function AutoNumberer(ref){
                 let tablesNumber = 0;
                 let equationsNumber = 0; // Idem, but for equations (numbered math blocks)
                 let footnotesNumber = 0;
+                let titleFootnotesNumber = 0;
                 let pageNumber = 1;
                 const newheadings = [];
                 const newfigures = [];
@@ -42,7 +45,7 @@ export function AutoNumberer(ref){
                         if (!areIdentical(headingsNumbering,node.getNumbering())){
                             node.setNumbering(headingsNumbering);
                         }
-                        newheadings.push({label:node.getLabel(),numberingString:node.getNumberingString(),textContent:node.getTextContent(),level:node.getLevel(),pageNumber});
+                        newheadings.push({label:node.getLabel(),numberingString:node.getNumberingString(),textContent:$getTextWithoutFootnotes(node),level:node.getLevel(),pageNumber});
                         Object.keys(headingsNumbering).forEach((level)=>{
                             if (level > node.getLevel()) headingsNumbering[level] = 0; // Reset headingsNumbering for lower levels
                         });
@@ -50,12 +53,12 @@ export function AutoNumberer(ref){
                     else if (node instanceof FigureNode){
                         figuresNumber++;
                         node.updateNumber(figuresNumber);
-                        newfigures.push({label:node.getLabel(),numberingString:figuresNumber.toString(),textContent:node.getTextContent()});// !!! I think the .toString() is to be changed; same for tables.
+                        newfigures.push({label:node.getLabel(),numberingString:figuresNumber.toString(),textContent:$getTextWithoutFootnotes(node)});// !!! I think the .toString() is to be changed; same for tables.
                     }
                     else if (node instanceof TableFloatNode){
                         tablesNumber++;
                         node.updateNumber(tablesNumber);
-                        newtables.push({label:node.getLabel(),numberingString:tablesNumber.toString(),textContent:node.getTextContent()});
+                        newtables.push({label:node.getLabel(),numberingString:tablesNumber.toString(),textContent:$getTextWithoutFootnotes(node)});
                     }
                     else if (node instanceof MathNode && node.isNumbered()){
                         equationsNumber++;
@@ -73,8 +76,11 @@ export function AutoNumberer(ref){
                         node.updatePageNumber(pageNumber);
                     }
                     else if (node instanceof FootnoteNode){
-                        footnotesNumber++;
-                        node.updateNumber(footnotesNumber);
+                        // Title page footnotes use symbols and are not counted, as in LaTeX
+                        if (node.getParents().some(p=>p.getType()==="title" || p.getType()==="author")){
+                            node.updateNumber(TITLE_FOOTNOTE_SYMBOLS[titleFootnotesNumber++ % TITLE_FOOTNOTE_SYMBOLS.length]);
+                        }
+                        else node.updateNumber(++footnotesNumber);
                     }
 
                     if (node.getChildren) {
